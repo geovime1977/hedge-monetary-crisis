@@ -33,12 +33,12 @@ Cada módulo é independente. Você pode importar só `optimization.py` num note
 ### Cache em CSV, não Parquet
 Parquet exige `pyarrow` ou `fastparquet` — dependências pesadas. CSV é 5x maior no disco mas legível em qualquer editor e não trava se o pandas atualizar.
 
-### Retornos em BRL via aproximação linear
+### Retornos em BRL, conversão exata
 Preço em dólar é multiplicado pela PTAX (`to_brl` em `data.py`), o que equivale a `(1 + r_brl) = (1 + r_usd) × (1 + r_usdbrl)`.
 
 DXY é índice e não é convertido.
 
-### Selic como proxy por faixas
+### CDI oficial do BCB
 CDI diário oficial (SGS 12). A taxa do dia D remunera de D ao dia útil seguinte, por isso `load_cdi` desloca a série em um dia.
 
 ### Markowitz via Monte Carlo, não QP formal
