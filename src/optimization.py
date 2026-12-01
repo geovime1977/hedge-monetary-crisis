@@ -18,6 +18,7 @@ def markowitz_efficient_frontier(
     n_points: int = 40,
     long_only: bool = True,
     seed: int = 42,
+    rf: float = 0.0,
 ) -> pd.DataFrame:
     """Gera fronteira eficiente via Monte Carlo com muitos portfólios aleatórios + curva ótima analítica.
 
@@ -39,7 +40,7 @@ def markowitz_efficient_frontier(
 
     port_ret = weights @ mu_a.values
     port_vol = np.sqrt(np.einsum("ij,jk,ik->i", weights, cov_a.values, weights))
-    sharpe = (port_ret - 0.10) / port_vol  # rf = 10% aa (Selic média)
+    sharpe = (port_ret - rf) / port_vol
 
     df = pd.DataFrame({
         "vol": port_vol,
@@ -126,8 +127,11 @@ def cvar_min_portfolio(
 def compare_portfolios(
     returns: pd.DataFrame,
     sugerido: dict[str, float],
+    rf: float,
 ) -> pd.DataFrame:
-    """Compara o portfólio sugerido intuitivamente contra os ótimos Markowitz e CVaR."""
+    """Compara o portfólio sugerido intuitivamente contra os ótimos Markowitz e CVaR.
+
+    Todos os retornos em reais; rf = CDI médio anual da mesma janela."""
     # normalizar
     cols_ok = [c for c in sugerido if c in returns.columns]
     w = {c: sugerido[c] for c in cols_ok}
@@ -140,10 +144,10 @@ def compare_portfolios(
     w_arr = np.array([w[c] for c in cols_ok])
     ret_s = float(mu_a.values @ w_arr)
     vol_s = float(np.sqrt(w_arr @ cov_a.values @ w_arr))
-    sharpe_s = (ret_s - 0.10) / vol_s if vol_s > 0 else float("nan")
+    sharpe_s = (ret_s - rf) / vol_s if vol_s > 0 else float("nan")
 
     # rodar Markowitz e CVaR na mesma base
-    frontier = markowitz_efficient_frontier(r)
+    frontier = markowitz_efficient_frontier(r, rf=rf)
     ports = optimal_portfolios(frontier)
     cvar = cvar_min_portfolio(r)
 

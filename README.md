@@ -8,7 +8,7 @@ Valida a tese *"ouro é o único hedge que funciona em qualquer cenário de cris
 
 ```bash
 uv venv --python 3.12
-uv pip install yfinance pandas numpy matplotlib openpyxl tabulate
+uv pip install -r requirements.txt   # exige ~/projetos/eixo-dados-fin
 .venv/bin/python run.py
 ```
 
@@ -26,7 +26,7 @@ Saídas em `outputs/`:
 
 ```
 src/
-├── data.py           # Download yfinance com cache CSV
+├── data.py           # PTAX e CDI (BCB) + Yahoo, calendário brasileiro
 ├── correlations.py   # Matriz + rolling correlations
 ├── crises.py         # Análise de 5 crises (2008, 2020 choque, 2020 recovery, 2022, 2023)
 ├── backtest.py       # Backtest com rebalanceamento trimestral em BRL
@@ -35,18 +35,34 @@ src/
 run.py                # Orquestrador principal
 ```
 
-## Achados principais
+## Achados principais (v2, 2011-2025, em reais)
 
-Ver `outputs/relatorio.md` para números completos. Highlights:
+| Portfólio | CAGR | Sharpe sobre CDI | Queda máxima |
+|---|---|---|---|
+| hedge_sugerido | 23,05% | 0,71 | -23,43% |
+| hedge_sem_btc | 14,29% | 0,33 | -22,82% |
+| 60_40_global | 18,23% | 0,55 | -22,30% |
+| 100_cdi | 9,72% | — | 0% |
 
-- **USDBRL foi o melhor hedge em 3 das 4 crises analisadas** (Lehman +40.84%, COVID choque +20.84%)
-- **Ouro positivo em Lehman e SVB**, correlação -0.40 com DXY confirma hedge natural contra fortalecimento do dólar
-- **Portfólio hedge sugerido (45% ouro + 15% prata + 12% BTC + 10% commodities + 13% USD + 5% Selic) superou 60/40 global e 100% Selic** por larga margem: CAGR 23.44% vs 19.19% vs 12.82%
-- **Markowitz min-variância e CVaR-min convergem para mesma solução:** ~34% USDBRL + 33% commodities + 29% ouro. Prata e BTC funcionam como *aumentadores de retorno*, não como hedge.
+- Quase nove pontos do CAGR do hedge vêm do BTC, escolhido conhecendo o passado. Sem BTC, o hedge perde para o 60/40 global em retorno e em Sharpe.
+- Em reais, o ouro foi o melhor ativo em Lehman e no choque da COVID. Em 2022 o ouro caiu 1,7% e o melhor foi commodities.
+- A tese "ouro funciona em qualquer crise" não se sustenta nesta amostra.
+- Mínima variância e CVaR mínimo concentram em dólar (76% e 69%). São estimativas na própria amostra.
 
-## Ressalvas
+## O que mudou da v1 (`outputs/v1/relatorio.md`)
 
-- Backtest histórico não é garantia de comportamento futuro
-- SELIC_PROXY é aproximação por faixas (yfinance não expõe CDI)
-- Custos de transação e imposto não modelados
-- Retorno em BRL para ativos USD via aproximação `r_brl ≈ r_usd + r_usdbrl`
+| Problema da v1 | Correção |
+|---|---|
+| BTC criava linhas de fim de semana: 365 "pregões" por ano, CDI inflado | calendário do BCB |
+| Retornos de segunda-feira perdidos | alinhamento por último fechamento |
+| Selic por faixas (12,82% a.a.) | CDI oficial, SGS 12 (9,72% a.a.) |
+| Câmbio do Yahoo com horário deslocado | PTAX, SGS 1 |
+| Otimização misturava retornos em dólar e em real | tudo em reais, conversão exata |
+| Crises comparavam dólar em real com ativos em dólar | tudo em reais |
+| Rebalanceamento perdido quando o trimestre acabava em dia sem pregão | último pregão do trimestre |
+| BTC antes de 2014 contava como caixa sem rendimento | peso redistribuído |
+| Sharpe com 10% fixo | excesso diário sobre o CDI |
+
+## Limites
+
+Ver a seção 6 do relatório. Ouro, prata, BTC, commodities e bolsas continuam no Yahoo Finance, que não é fonte primária. Não é recomendação de investimento.

@@ -1,6 +1,8 @@
+-e ../eixo-dados-fin
 yfinance>=1.5.0
-pandas>=2.0.0
+pandas>=2.2
 numpy>=1.24.0
 matplotlib>=3.7.0
 openpyxl>=3.1.0
 tabulate>=0.9.0
+pytest>=8

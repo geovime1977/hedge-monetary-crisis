@@ -5,7 +5,8 @@ Guia para quem quer entender o código, estender ou reusar em outros projetos.
 ## Stack
 
 - Python 3.12 (venv via `uv`)
-- `yfinance` 1.5+ — download de dados
+- `eixo-dados-fin` — PTAX e CDI (BCB)
+- `yfinance` 1.5+ — demais ativos
 - `pandas` / `numpy` — análise
 - `matplotlib` (backend Agg) — gráficos
 - `openpyxl` — exportar xlsx
@@ -17,7 +18,7 @@ Nada de sklearn/scipy/cvxpy — Markowitz e CVaR são feitos via Monte Carlo (Di
 
 ```
 run.py                # Orquestrador — 6 etapas sequenciais
-├── src/data.py       # (1) yfinance + cache CSV
+├── src/data.py       # (1) BCB + Yahoo, calendário brasileiro
 ├── src/correlations.py # (2) matriz + rolling
 ├── src/crises.py     # (3) 5 crises hardcoded
 ├── src/backtest.py   # (4) portfolio simulation + métricas
@@ -33,12 +34,12 @@ Cada módulo é independente. Você pode importar só `optimization.py` num note
 Parquet exige `pyarrow` ou `fastparquet` — dependências pesadas. CSV é 5x maior no disco mas legível em qualquer editor e não trava se o pandas atualizar.
 
 ### Retornos em BRL via aproximação linear
-Para brasileiro, retorno em USD precisa virar retorno em BRL. Usei `r_brl ≈ r_usd + r_usdbrl` (soma dos retornos), que é boa aproximação para retornos pequenos (< 5% ao dia).
+Preço em dólar é multiplicado pela PTAX (`to_brl` em `data.py`), o que equivale a `(1 + r_brl) = (1 + r_usd) × (1 + r_usdbrl)`.
 
-Para retornos grandes ou horizonte longo, o correto é `(1 + r_brl) = (1 + r_usd) × (1 + r_usdbrl)`. Se quiser rigor multiplicativo, altere `_to_br_returns` em `backtest.py`.
+DXY é índice e não é convertido.
 
 ### Selic como proxy por faixas
-yfinance não expõe CDI. Usei faixas históricas aproximadas (11%aa 2007-2016, 7%aa 2017-2019, 3%aa 2020-2021, 13%aa 2022-2024, 11%aa 2025). Se você quer o CDI real, baixe da série 12 do SGS/BCB e substitua `selic_daily_series` em `backtest.py`.
+CDI diário oficial (SGS 12). A taxa do dia D remunera de D ao dia útil seguinte, por isso `load_cdi` desloca a série em um dia.
 
 ### Markowitz via Monte Carlo, não QP formal
 Para 7 ativos, 10.000 sorteios Dirichlet cobrem a fronteira eficiente com boa densidade. QP formal (`cvxpy` ou `scipy.optimize.minimize`) dá o ponto ótimo exato, mas exige mais dependências e é overkill aqui.

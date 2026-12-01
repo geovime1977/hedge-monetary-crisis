@@ -9,7 +9,7 @@ Não é conselho de investimento. É análise quantitativa que ajuda a decidir c
 1. **Baixa dados históricos 2007-2025** de dólar, ouro, prata, Bitcoin, commodities, índice do dólar (DXY), S&P 500 e Ibovespa
 2. **Calcula correlações** entre esses ativos para entender quem sobe e quem cai junto
 3. **Mede o que aconteceu em 5 crises reais:** Lehman (2008), COVID choque (fev-mar 2020), COVID recuperação (abr-dez 2020), Rússia-Ucrânia (2022), SVB (2023)
-4. **Testa um portfólio hedge sugerido** contra dois baseline: 100% Selic e 60/40 global
+4. **Testa um portfólio hedge sugerido** contra dois baseline: 100% CDI e 60/40 global
 5. **Compara com portfólios ótimos matemáticos** (Markowitz + CVaR) para saber se dá pra melhorar
 6. **Entrega tudo em um relatório Markdown + planilha Excel + gráficos**
 
@@ -22,7 +22,7 @@ Depois:
 ```bash
 cd ~/projetos/hedge-monetary-crisis
 uv venv --python 3.12
-uv pip install yfinance pandas numpy matplotlib openpyxl tabulate
+uv pip install -r requirements.txt
 .venv/bin/python run.py
 ```
 
@@ -49,9 +49,9 @@ Abra `outputs/relatorio.md` em qualquer editor de Markdown. É a peça central. 
 
 ## Problemas conhecidos
 
-- **Yahoo Finance às vezes falha em algum ticker.** Se ver `SEM DADOS — pulado` no console, é só isso. Rode de novo.
+- **Yahoo Finance às vezes falha em algum ticker.** O programa para e avisa; rode de novo.
 - **BTC só existe desde set/2014.** Nas crises anteriores a essa data, BTC aparece como `NaN` na tabela.
-- **Selic é proxy.** yfinance não expõe CDI/Selic — o projeto usa faixas históricas por período. Se você quer precisão contábil, use dados do BCB.
+- **Câmbio e CDI são oficiais (BCB).** Os demais ativos vêm do Yahoo Finance.
 
 ## Perguntas frequentes
 
@@ -59,7 +59,7 @@ Abra `outputs/relatorio.md` em qualquer editor de Markdown. É a peça central. 
 Não. É estudo quantitativo. Consulte um assessor certificado antes de aplicar capital real.
 
 **Por que rebalanceamento trimestral e não mensal?**
-Reduz custos de transação e efeito de whipsaw. Para testar outras frequências, altere `rebalance_freq="QE"` em `run.py` para `"ME"` (mensal) ou `"YE"` (anual).
+Reduz custos de transação e efeito de whipsaw. Para testar outras frequências, altere `rebalance_freq="Q"` em `backtest_portfolio` para `"M"` (mensal) ou `"Y"` (anual).
 
-**Por que o Sharpe da Selic aparece negativo?**
-Porque foi calculado descontando 10% de risk-free anual. Como a Selic média do período não bateu 10% ao ano constante, o excess return fica negativo. É um artefato da fórmula, não da estratégia.
+**Por que o CDI aparece sem Sharpe?**
+Porque o Sharpe mede o excesso sobre o próprio CDI.

@@ -9,6 +9,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from src.data import FONTES
+
 OUT = Path(__file__).resolve().parents[1] / "outputs"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -143,17 +145,17 @@ def write_report(
     for c in prices.columns:
         s = prices[c].dropna()
         if not s.empty:
-            lines.append(f"| {c} | yfinance | {s.index.min().date()} | {s.index.max().date()} | {len(s)} |")
+            lines.append(f"| {c} | {FONTES.get(c, 'Yahoo Finance')} | {s.index.min().date()} | {s.index.max().date()} | {len(s)} |")
     lines.append("")
 
-    lines.append("## 2. Matriz de correlação (amostra completa, retornos diários)")
+    lines.append("## 2. Matriz de correlação (2010-2025, retornos diários, moeda de origem)")
     lines.append("")
     lines.append(f"![correlation]({figs['corr_full'].name})")
     lines.append("")
     lines.append(corr_full.round(2).to_markdown())
     lines.append("")
 
-    lines.append("## 3. Performance por crise histórica")
+    lines.append("## 3. Performance por crise histórica (em reais)")
     lines.append("")
     lines.append(f"![crises]({figs['crises'].name})")
     lines.append("")
@@ -208,11 +210,25 @@ def write_report(
     lines.append("")
     lines.append("Interpretações extraídas dos números acima:")
     lines.append("")
-    lines.append("1. **Correlação ouro × dólar (DXY):** verificar linha OURO_ETF × DXY na matriz. Correlação historicamente negativa (~-0.4) confirma ouro como hedge natural contra fortalecimento do dólar; em crises específicas essa correlação pode inverter momentaneamente.")
-    lines.append("2. **Comportamento em crises:** o ativo que mais aparece com retorno positivo consistente nas 4 crises é o candidato mais robusto a hedge. Verificar tabela 3.1.")
-    lines.append("3. **Sharpe do sugerido vs ótimo Markowitz:** se o portfólio sugerido tem Sharpe próximo do markowitz_max_sharpe, a intuição estava bem calibrada. Se muito distante, há espaço para melhoria via realocação.")
-    lines.append("4. **CVaR-min:** portfólio de risco de cauda mínimo. Se ouro predominar aqui, valida a tese central; se USD/Selic predominarem, sugere que o hedge mais robusto contra tail risk brasileiro passa por instrumentos locais.")
-    lines.append("5. **Ressalva metodológica:** SELIC_PROXY é aproximação por faixas históricas (yfinance não expõe CDI); resultados de portfólios com peso alto em Selic devem ser lidos com folga de ±1 p.p. ao ano.")
+    m = pd.DataFrame(metrics).T
+    cdi_cagr = m.loc["100_cdi", "cagr_%"]
+    for nome in m.index.drop("100_cdi"):
+        lines.append(f"- **{nome}:** CAGR {m.loc[nome, 'cagr_%']:.2f}% contra {cdi_cagr:.2f}% do CDI; Sharpe sobre CDI "
+                     f"{m.loc[nome, 'sharpe_sobre_cdi']:.2f}; queda máxima {m.loc[nome, 'max_dd_%']:.2f}%.")
+    melhores = ret.drop(columns=["DXY"], errors="ignore").idxmax(axis=1)
+    lines.append("- **Melhor ativo em reais por crise:** " + "; ".join(f"{k}: {v}" for k, v in melhores.items()) + ".")
+    lines.append("")
+    lines.append("### Limites")
+    lines.append("")
+    for t in (
+        "Câmbio (PTAX) e CDI são oficiais; ouro, prata, BTC, commodities, S&P 500 e Ibovespa vêm do Yahoo Finance.",
+        "A PTAX é apurada durante o dia e os mercados dos EUA fecham depois: correlações diárias com o câmbio ficam subestimadas.",
+        "S&P 500 é índice de preço, sem dividendos; posição em dólar não rende juro. Isso prejudica esses ativos.",
+        "Sem custo de transação, IOF, spread e imposto.",
+        "O peso em BTC foi escolhido conhecendo o passado: compare sempre com hedge_sem_btc.",
+        "Os pesos ótimos são estimados na própria amostra e não medem desempenho futuro. Não é recomendação de investimento.",
+    ):
+        lines.append(f"- {t}")
 
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
