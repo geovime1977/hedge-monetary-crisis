@@ -66,3 +66,21 @@ run.py                # Orquestrador principal
 ## Limites
 
 Ver a seção 6 do relatório. Ouro, prata, BTC, commodities e bolsas continuam no Yahoo Finance, que não é fonte primária. Não é recomendação de investimento.
+
+## Exemplos de Uso
+
+### Instalação
+```bash
+uv venv && uv pip install -r requirements.txt
+```
+
+### Executar
+```bash
+# veja o README ou os arquivos principais do projeto
+```
+
+### Benchmark
+<!-- TODO: adicionar métricas de desempenho -->
+
+### Caso Real
+<!-- TODO: adicionar caso real de aplicação -->
