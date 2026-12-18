@@ -1,4 +1,4 @@
-"""Dados: câmbio e CDI oficiais (BCB, via eixo-dados-fin); demais ativos do Yahoo Finance.
+"""Dados: câmbio e CDI oficiais (BCB SGS, src/bcb.py); demais ativos do Yahoo Finance.
 
 Calendário = dias com PTAX. Sem isso o BTC, que negocia todo dia, criava linhas de fim de semana
 (365 por ano), que inflavam o CDI e apagavam os retornos de segunda-feira.
@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
-from eixo_fin import bcb
+from src import bcb
 
 TICKERS = {
     "OURO": "GC=F",

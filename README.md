@@ -8,7 +8,8 @@ Valida a tese *"ouro é o único hedge que funciona em qualquer cenário de cris
 
 ```bash
 uv venv --python 3.12
-uv pip install -r requirements.txt   # exige ~/projetos/eixo-dados-fin
+uv pip install -r requirements.txt
+.venv/bin/python -m pytest -q
 .venv/bin/python run.py
 ```
 
@@ -67,20 +68,15 @@ run.py                # Orquestrador principal
 
 Ver a seção 6 do relatório. Ouro, prata, BTC, commodities e bolsas continuam no Yahoo Finance, que não é fonte primária. Não é recomendação de investimento.
 
-## Exemplos de Uso
+## Exemplos de uso
 
-### Instalação
 ```bash
-uv venv && uv pip install -r requirements.txt
+uv venv --python 3.12 && uv pip install -r requirements.txt
+.venv/bin/python run.py
 ```
 
-### Executar
-```bash
-# veja o README ou os arquivos principais do projeto
-```
+A primeira execução baixa PTAX e CDI do Banco Central (SGS) e os preços do Yahoo Finance para `outputs/cache/`; as seguintes usam o cache. O relatório sai em `outputs/relatorio.md`, com a tabela de achados acima (hedge sugerido: CAGR 23,05%, Sharpe 0,71 sobre o CDI; sem BTC: 14,29% e 0,33).
 
-### Benchmark
-<!-- TODO: adicionar métricas de desempenho -->
+## Licença
 
-### Caso Real
-<!-- TODO: adicionar caso real de aplicação -->
+MIT — ver `LICENSE`.
